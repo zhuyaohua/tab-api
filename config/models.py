@@ -8,5 +8,8 @@
 """
 模型注册文件
 """
+from module_api.v1.entity.do.user_do import User
 
-__all__ = []
+__all__ = [
+    "User"
+]

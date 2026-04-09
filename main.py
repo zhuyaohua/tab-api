@@ -87,6 +87,8 @@ async def custom_swagger_ui_html():
     return get_swagger_ui_html(
         swagger_js_url="/static/swagger-ui/swagger-ui-bundle.js",
         swagger_css_url="/static/swagger-ui/swagger-ui.css",
+        openapi_url=app.openapi_url,
+        title=AppConfig.app_name
     )
 
 
