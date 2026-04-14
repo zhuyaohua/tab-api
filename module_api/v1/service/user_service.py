@@ -39,7 +39,7 @@ class UserService:
         return await UserDao.get_user_by_username(db, username)
 
     @classmethod
-    async def get_user_by_id(cls, db: AsyncSession, user_id: int) -> User:
+    async def get_user_by_id(cls, db: AsyncSession, user_id: [int, str]) -> User:
         """
         根据用户ID查询用户
 
@@ -66,7 +66,7 @@ class UserService:
             raise
 
     @classmethod
-    async def delete_user(cls, db: AsyncSession, user_id: int) -> bool:
+    async def delete_user(cls, db: AsyncSession, user_id: [int, str]) -> bool:
         """
         删除用户
 

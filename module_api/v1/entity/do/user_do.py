@@ -8,7 +8,7 @@
 """
 数据库定义
 """
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text, JSON, Enum
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text, JSON, Enum, BigInteger
 from config.database import Base
 
 
@@ -17,7 +17,7 @@ class User(Base):
     用户表
     """
     __tablename__ = "user"
-    id = Column(Integer, primary_key=True)
+    id = Column(BigInteger, primary_key=True, autoincrement=False)
     username = Column(String(50), nullable=False, comment="用户名")
     password = Column(String(64), nullable=False, comment="密码")
     email = Column(String(50), nullable=True, comment="邮箱")

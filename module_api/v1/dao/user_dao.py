@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from module_api.v1.entity.do.user_do import User
 from utils.log_util import logger
+from utils.snowflake import snowflake
 
 
 class UserDao:
@@ -67,6 +68,8 @@ class UserDao:
         :return: 新增的用户对象
         """
         try:
+            # 生成雪花ID
+            user.id = snowflake.generate_id()
             # 设置创建时间和更新时间
             user.create_time = datetime.now()
             user.update_time = datetime.now()

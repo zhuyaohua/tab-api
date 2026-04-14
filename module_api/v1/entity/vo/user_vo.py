@@ -94,7 +94,7 @@ class UserResponseModel(BaseModel):
     """
     model_config = ConfigDict(from_attributes=True)
 
-    id: int = Field(..., description="用户ID")
+    id: str = Field(..., description="用户ID")
     username: str = Field(..., description="用户名")
     email: str = Field(..., description="邮箱")
     phone: str = Field(..., description="手机号")
@@ -111,7 +111,7 @@ class UserListItemModel(BaseModel):
     """
     model_config = ConfigDict(from_attributes=True)
 
-    id: int = Field(..., description="用户ID")
+    id: str = Field(..., description="用户ID")
     username: str = Field(..., description="用户名")
     email: str = Field(..., description="邮箱")
     phone: str = Field(..., description="手机号")

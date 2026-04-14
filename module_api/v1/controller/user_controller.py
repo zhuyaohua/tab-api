@@ -134,7 +134,7 @@ async def get_all_users(current_user=Depends(get_current_active_user), db: Async
 
 
 @userController.delete("/delete", summary="删除用户")
-async def delete_user(user_id: Annotated[int, Form(..., description="用户ID")],
+async def delete_user(user_id: Annotated[str, Form(..., description="用户ID")],
                       current_user=Depends(get_current_active_user), db: AsyncSession = Depends(get_db)):
     """
     根据用户ID删除当前用户
