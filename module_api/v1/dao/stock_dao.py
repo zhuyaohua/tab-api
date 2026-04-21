@@ -133,4 +133,71 @@ class StockDao:
             logger.error(f"获取股票列表失败: {e}", exc_info=True)
             raise
 
+    @classmethod
+    async def bulk_upsert(cls, db: AsyncSession, stocks: list[Stock]) -> dict:
+        """
+        批量插入或更新股票数据
+        :param db: 数据库会话
+        :param stocks: 股票对象列表
+        :return: 操作结果，包含成功和失败的数量
+        """
+        success_count = 0
+        failure_count = 0
+        failed_stocks = []
+        
+        try:
+            for stock in stocks:
+                try:
+                    # 检查股票是否已存在
+                    existing_stock = await cls.get_stock_by_code(db, stock.code)
+                    if existing_stock:
+                        # 更新现有股票
+                        existing_stock.name = stock.name
+                        existing_stock.industry = getattr(stock, 'industry', existing_stock.industry)
+                        existing_stock.IPO = getattr(stock, 'IPO', existing_stock.IPO)
+                        existing_stock.update_time = datetime.now()
+                    else:
+                        # 生成雪花ID
+                        stock.id = snowflake.generate_id()
+                        # 设置创建时间和更新时间
+                        stock.create_time = datetime.now()
+                        stock.update_time = datetime.now()
+                        # 设置默认值
+                        stock.deleted = 0
+                        # 添加到数据库
+                        db.add(stock)
+                    success_count += 1
+                except Exception as e:
+                    # 记录失败的股票
+                    failure_count += 1
+                    failed_stocks.append({
+                        'code': stock.code,
+                        'name': stock.name,
+                        'error': str(e)
+                    })
+                    logger.warning(f"处理股票 {stock.code} 失败: {e}")
+                    # 继续处理下一个股票，不中断整个操作
+            
+            # 只有在有成功的操作时才提交事务
+            if success_count > 0:
+                await db.commit()
+                logger.info(f"批量操作股票完成: 成功 {success_count} 个，失败 {failure_count} 个")
+            else:
+                await db.rollback()
+                logger.warning("批量操作股票全部失败，事务已回滚")
+                
+            return {
+                'success_count': success_count,
+                'failure_count': failure_count,
+                'failed_stocks': failed_stocks
+            }
+        except Exception as e:
+            await db.rollback()
+            logger.error(f"批量操作股票过程中发生严重错误: {e}", exc_info=True)
+            return {
+                'success_count': 0,
+                'failure_count': len(stocks),
+                'failed_stocks': [{'code': stock.code, 'name': stock.name, 'error': str(e)} for stock in stocks]
+            }
+
 

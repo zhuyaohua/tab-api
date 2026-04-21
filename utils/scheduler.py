@@ -9,7 +9,7 @@ import asyncio
 import schedule
 import time
 from config.get_db import get_db
-from utils.akshare_util import update_stock_data
+from utils.tushare_util import stock_service
 from utils.log_util import logger
 
 
@@ -20,12 +20,9 @@ async def job():
     logger.info("开始执行股票数据更新任务")
     try:
         async for db in get_db():
-            result = await update_stock_data(db)
-            if result:
-                logger.info("股票数据更新任务执行成功")
-            else:
-                logger.warning("股票数据更新任务执行失败")
-            break
+            logger.info("开始更新股票基础信息")
+            stock_count = await stock_service.sync_stocks(db)
+            logger.info(f"股票基础信息更新完成，共{stock_count}只股票")
     except Exception as e:
         logger.error(f"执行定时任务失败: {e}", exc_info=True)
 

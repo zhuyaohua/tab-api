@@ -12,3 +12,5 @@ loguru==0.7.2
 
 akshare~=1.18.55
 starlette~=0.52.1
+schedule~=1.2.1
+tenacity~=8.2.3

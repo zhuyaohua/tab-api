@@ -17,7 +17,7 @@ class User(Base):
     用户表
     """
     __tablename__ = "user"
-    id = Column(BigInteger, primary_key=True, autoincrement=False)
+    id = Column(String(64), primary_key=True, autoincrement=False)
     username = Column(String(50), nullable=False, comment="用户名")
     password = Column(String(64), nullable=False, comment="密码")
     email = Column(String(50), nullable=True, comment="邮箱")

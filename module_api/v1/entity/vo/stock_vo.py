@@ -16,6 +16,10 @@ class StockBase(BaseModel):
     """
     code: str = Field(..., max_length=6, description="股票代码")
     name: str = Field(..., max_length=64, description="股票名称")
+    industry: str = Field(..., description="所属行业")
+    IPO: datetime = Field(..., description="上市时间")
+    assets: int = Field(..., description="总市值")
+    bounds: int = Field(..., description="流通市值")
 
 
 class StockCreate(StockBase):
@@ -31,6 +35,9 @@ class StockUpdate(BaseModel):
     """
     code: Optional[str] = Field(None, max_length=6, description="股票代码")
     name: Optional[str] = Field(None, max_length=64, description="股票名称")
+    industry: str = Field(..., description="所属行业")
+    assets: int = Field(..., description="总市值")
+    bounds: int = Field(..., description="流通市值")
     update_time: datetime = Field(..., description="更新时间")
     deleted: int = Field(..., description="是否删除")
 
@@ -43,7 +50,7 @@ class StockResponse(StockBase):
     create_time: datetime
     update_time: datetime
     deleted: int
-    
+
     class Config:
         from_attributes = True
 

@@ -117,6 +117,23 @@ class CachePathConfig:
     PATHSTR = os.getenv("CACHE_PATH_STR", "caches")
 
 
+class TuShareStings(BaseSettings):
+    """
+    tushare token配置
+    """
+    tushare_token: str = os.getenv("TUSHARE_TOKEN")
+    fields: list = [
+        "symbol",
+        "name",
+        "area",
+        "industry",
+        "market",
+        "list_date",
+        "fullname",
+        "is_hs"
+    ]
+
+
 class GetConfig:
     """
     获取配置
@@ -170,6 +187,14 @@ class GetConfig:
         # 实例化上传配置
         return UploadSettings()
 
+    @lru_cache()
+    def get_tushare_config(self):
+        """
+        获取tushare token
+        :return:
+        """
+        return TuShareStings()
+
     @staticmethod
     def parse_cli_agrs():
         """
@@ -206,6 +231,7 @@ JwtConfig = get_config.get_jwt_config()
 DataBaseConfig = get_config.get_database_config()
 RedisConfig = get_config.get_redis_config()
 UploadConfig = get_config.get_upload_config()
+TuSharConfig = get_config.get_tushare_config()
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(prog="程序名称", description="输入命令行",

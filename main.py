@@ -23,6 +23,7 @@ from utils.scheduler import run_scheduler
 import threading
 from fastapi.staticfiles import StaticFiles
 from fastapi.openapi.docs import get_swagger_ui_html
+from utils.tushare_util import stock_service
 
 
 ###################################生命周期#################################
@@ -59,6 +60,27 @@ async def lifespan(app: FastAPI):
             break
     except Exception as e:
         logger.error(f"数据库迁移失败: {str(e)}", exc_info=True)
+
+    ############################## 启动时更新股票数据 ##############################
+    try:
+        async def update_stocks_on_startup():
+            """启动时更新股票数据"""
+            logger.info("开始启动时更新股票数据")
+            try:
+                async for db in get_db():
+                    # 1. 更新股票基础信息
+                    logger.info("开始更新股票基础信息")
+                    stock_count = await stock_service.sync_stocks(db)
+                    logger.info(f"股票基础信息更新完成，共{stock_count}只股票")
+            except Exception as e:
+                logger.error(f"启动时更新股票数据失败: {e}", exc_info=True)
+
+        # 在后台线程中执行，避免阻塞启动
+        import asyncio
+        loop = asyncio.get_event_loop()
+        loop.create_task(update_stocks_on_startup())
+    except Exception as e:
+        logger.error(f"启动股票更新任务失败: {e}", exc_info=True)
 
     logger.info(f"{AppConfig.app_name}启动完成")
     yield
@@ -114,6 +136,7 @@ controller_list = [
 #################################### 路由注册 ####################################
 for controller in controller_list:
     app.include_router(router=controller.get('router'), tags=controller.get('tags'))
+
 
 # 启动定时任务调度器
 def start_scheduler():
